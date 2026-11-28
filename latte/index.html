@@ -97,8 +97,10 @@ body[data-jug=label] #svCap{display:none}
 /* fill ring around the cup + what the jug is doing */
 .ring{position:fixed;left:0;top:0;pointer-events:none;overflow:visible}
 .ring circle{fill:none;stroke-linecap:round}
-.ring .trk{stroke:rgba(255,244,230,.10)}
-.ring .val{stroke:var(--accent);transition:stroke .3s}
+.ring .trk{stroke:rgba(120,80,50,.22)}
+.ring .val{stroke:var(--accent);transition:stroke .3s;filter:drop-shadow(0 0 1.2px rgba(40,20,10,.55))}
+/* a small dot at the end of the arc, so the level is easy to find */
+.ring .tipd{fill:#fffaf0;stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 1.2px rgba(40,20,10,.55))}
 .ring .mid{fill:rgba(255,244,230,.55);stroke:none}
 .status{position:fixed;left:50%;transform:translate(-50%,-50%);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .35s;display:flex;align-items:center;gap:7px}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
@@ -179,7 +181,7 @@ body[data-jug=label] #svCap{display:none}
 <svg class="steam" id="steam" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 110c-10-18 12-26 2-46s8-30 4-44"/><path d="M62 112c-12-20 14-28 2-50s10-30 4-46"/><path d="M92 110c-9-16 11-24 2-42s7-26 3-40"/></svg>
 <div class="spark" id="spark"></div>
 <div class="shelf hidden" id="shelf"></div>
-<svg class="ring" id="ring" aria-hidden="true"><circle class="trk" id="ringTrk"/><circle class="val" id="ringVal"/><circle class="mid" id="ringMid" r="3"/></svg>
+<svg class="ring" id="ring" aria-hidden="true"><circle class="trk" id="ringTrk"/><circle class="val" id="ringVal"/><circle class="mid" id="ringMid" r="3"/><g id="ringTip"><circle class="tipd" r="4.5"/></g></svg>
 <div class="status glass" id="status" style="opacity:0"><i></i><span id="statusText"></span></div>
 
 <div class="jugctl" id="jugCtl">
@@ -697,9 +699,9 @@ function layout(){
     const rr = cssLiqR*(1.12 + shape.rimW), size = Math.ceil(rr*2 + 16), cx = center[0]/dpr, cy = (Hh - center[1])/dpr;
     const ring = $('#ring'); ring.setAttribute('width', size); ring.setAttribute('height', size);
     ring.style.transform = `translate(${cx - size/2}px,${cy - size/2}px)`;
-    for (const id of ['#ringTrk','#ringVal']){ const c = $(id); c.setAttribute('cx', size/2); c.setAttribute('cy', size/2); c.setAttribute('r', rr); c.setAttribute('stroke-width', 3); }
+    for (const id of ['#ringTrk','#ringVal']){ const c = $(id); c.setAttribute('cx', size/2); c.setAttribute('cy', size/2); c.setAttribute('r', rr); c.setAttribute('stroke-width', 4); }
     $('#ringVal').setAttribute('transform', `rotate(-90 ${size/2} ${size/2})`);
-    $('#ringVal').style.strokeDasharray = 2*Math.PI*rr; ringLen = 2*Math.PI*rr;
+    $('#ringVal').style.strokeDasharray = 2*Math.PI*rr; ringLen = 2*Math.PI*rr; ringC = size/2; ringR = rr;
     // dot at half full: where the jug drops low
     $('#ringMid').setAttribute('cx', size/2); $('#ringMid').setAttribute('cy', size/2 + rr);
     $('#status').style.top = Math.round(Math.min(cy + cssLiqR*1.62 + 6, ch - (cw < 700 ? 124 : 90))) + 'px';   // under the saucer, but never behind the bar
@@ -749,7 +751,7 @@ function clampUv(p){
 let mode = 'pour';
 let manual = false;   // manual jug: low unless High is held
 let hasFoam = false; // this cup has white on it (for the side view)
-let surfR = 0.72, height = 1, holdHigh = false, fill = START_FILL, ringLen = 1, statusTimer = 0;   // height 0 = spout on the surface, 1 = full lift
+let surfR = 0.72, height = 1, holdHigh = false, fill = START_FILL, ringLen = 1, ringC = 0, ringR = 0, statusTimer = 0;   // height 0 = spout on the surface, 1 = full lift
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
 const flows = [{n:'Thin', v:0.55}, {n:'Medium', v:1.0}, {n:'Thick', v:1.5}];
 let flowIdx = 1;
@@ -940,6 +942,11 @@ function updateHeight(dt){
   const target = autoHeight();
   height += (target - height)*(1 - Math.exp(-dt/(target > height ? 0.06 : 0.11)));   // the jug takes a moment to move
   $('#ringVal').style.strokeDashoffset = (ringLen*(1-fill)).toFixed(1);
+  { // the dot rides the end of the arc, which starts at the top and runs clockwise
+    const a = -Math.PI/2 + 2*Math.PI*fill, tip = $('#ringTip');
+    tip.setAttribute('transform', `translate(${(ringC + ringR*Math.cos(a)).toFixed(1)} ${(ringC + ringR*Math.sin(a)).toFixed(1)})`);
+    tip.style.display = fill >= 0.999 ? 'none' : '';
+  }
   $('#steam').classList.toggle('off', ptr.active);
   $('#holdBtn').classList.toggle('on', holdHigh || (ptr.active && height > 0.6));
   { // side view: where the jug is, and whether the milk sinks or floats
