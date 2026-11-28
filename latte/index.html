@@ -267,10 +267,10 @@ const DROP_AT = 0.5;     // the jug comes down once the cup is half full
 
 // ---------- milks ----------
 const MILKS = {
-  whole:  {name:'Whole',  note:'Silky, stable foam. Easiest for crisp art.', foam:[.985,.955,.90], swatch:'#f6eee1', sharpen:2.5, spread:1.0,  visc:1.8, fade:0,     grain:.03},
-  oat:    {name:'Oat',    note:'Creamy and warm. Spreads a little faster.',  foam:[.975,.93,.85],  swatch:'#eedfc6', sharpen:2.2, spread:1.2,  visc:1.5, fade:0,     grain:.03},
-  almond: {name:'Almond', note:'Thin foam. Softer edges that fade sooner.',  foam:[.96,.915,.845], swatch:'#e6d6bd', sharpen:1.1, spread:1.15, visc:1.35,fade:.035,  grain:.06},
-  skim:   {name:'Skim',   note:'Stiff, airy foam. Spreads slowly, bubbly.',  foam:[.99,.985,.975], swatch:'#fbfaf7', sharpen:3.2, spread:.7,   visc:2.6, fade:.008,  grain:.065}
+  whole:  {name:'Whole',  note:'Silky, stable foam. Easiest for crisp art.', foam:[.985,.955,.90], swatch:'#f6eee1', sharpen:2.5, spread:1.0,  visc:1.44, fade:0,     grain:.03},
+  oat:    {name:'Oat',    note:'Creamy and warm. Spreads a little faster.',  foam:[.975,.93,.85],  swatch:'#eedfc6', sharpen:2.2, spread:1.2,  visc:1.2, fade:0,     grain:.03},
+  almond: {name:'Almond', note:'Thin foam. Softer edges that fade sooner.',  foam:[.96,.915,.845], swatch:'#e6d6bd', sharpen:1.1, spread:1.15, visc:1.08,fade:.035,  grain:.06},
+  skim:   {name:'Skim',   note:'Stiff, airy foam. Spreads slowly, bubbly.',  foam:[.99,.985,.975], swatch:'#fbfaf7', sharpen:3.2, spread:.7,   visc:2.08, fade:.008,  grain:.065}
 };
 let milkKey = 'whole', milk = MILKS.whole;
 
@@ -849,10 +849,10 @@ function handleInput(dt){
       if (!ptr.dir) ptr.dir = [ux,uy];
       else if (ux*ptr.dir[0] + uy*ptr.dir[1] < -0.2){ passId = (passId+1) % 64; ptr.dir = [ux,uy]; }
     }
-    splatMilk(prev, cur, rad, 70*dt*flow*cover*fw, 0);
-    // tilted jug carries foam forward (up the screen), strongest when moving
-    splatVel(cur, cur, [0, JET*flow*fw*(0.5 + 0.5*thin)*(0.3 + 0.7*Math.min(1, speed/0.35))], rad*1.7, 0.45);
-    src += 22*flow*fw*milk.spread*(0.35 + 0.65*thin);
+    splatMilk(prev, cur, rad*1.25, 70*dt*flow*cover*fw, 0);
+    // tilted jug carries foam forward (up the screen), still or moving, a little more when moving
+    splatVel(cur, cur, [0, 1.75*JET*flow*fw*(0.5 + 0.5*thin)*(0.6 + 0.4*Math.min(1, speed/0.35))], rad*2.1, 0.55);
+    src += 26*flow*fw*milk.spread*(0.35 + 0.65*thin);
   }
   // a moving stream drags the surface with it. Low: gently, under the spout. High: the sunken stream pulls a narrow
   // channel of foam along, which is what draws the leaves into a stem and a heart into its point
@@ -868,7 +868,7 @@ function stepSim(dt){
   let u = P.divergence.use();
   gl.uniform2f(u.texelSize, vel.texel[0], vel.texel[1]); gl.uniform1f(u.uCupR, CUP_R);
   gl.uniform1i(u.uVelocity, vel.read.attach(0));
-  gl.uniform3f(u.uSource, source[0], source[1], source[2]); gl.uniform1f(u.uSrcR, 0.03); gl.uniform1f(u.uH, 1/SIM);
+  gl.uniform3f(u.uSource, source[0], source[1], source[2]); gl.uniform1f(u.uSrcR, 0.04); gl.uniform1f(u.uH, 1/SIM);
   blit(divergence);
 
   u = P.scale.use(); gl.uniform1i(u.uTex, pressure.read.attach(0)); gl.uniform1f(u.uValue, 0.9);
