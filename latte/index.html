@@ -155,6 +155,8 @@ body[data-jug=label] #svCap{display:none}
 @media (prefers-reduced-motion:reduce){.steam,.spark{display:none}}
 @media (max-width:420px){.seg button{padding:0 11px}button{padding:0 9px}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}.hint{transition:none}}
+/* phones: fewer controls. No subtitle, no High button (the jug stays automatic), a text-only pouring label */
+@media (max-width:699px){.mark small{display:none}.jugctl,#jugHead,#jugSeg{display:none!important}body[data-jug=label] .sidev{display:none}body[data-jug=label] .status{padding:6px 14px;margin-top:0}}
 </style>
 </head>
 <body>
@@ -227,7 +229,7 @@ body[data-jug=label] #svCap{display:none}
   <h3>Glaze</h3>
   <div class="cupgrid" id="cups"></div>
   <p class="note" id="cupNote"></p>
-  <h3>Jug height</h3>
+  <h3 id="jugHead">Jug height</h3>
   <div class="seg" role="group" aria-label="Jug height control" id="jugSeg" style="display:inline-flex"><button data-m="auto">Auto</button><button data-m="manual">Manual</button></div>
 </div>
 
@@ -682,8 +684,13 @@ function layout(){
   const cw = window.innerWidth, ch = window.innerHeight;
   W = canvas.width = Math.max(1, Math.round(cw*dpr));
   Hh = canvas.height = Math.max(1, Math.round(ch*dpr));
-  const topH = 56, barH = 80, availH = Math.max(200, ch - barH - topH);
-  cssLiqR = Math.min(cw*0.36, availH*0.33);
+  const barH = 80; let topH = 56, availH = 0;
+  for (let i = 0; i < 10; i++){   // on a narrow screen the hint sits above the saucer, so the cup moves down just enough to leave it room
+    availH = Math.max(200, ch - barH - topH); cssLiqR = Math.min(cw*0.36, availH*0.33);
+    const gap = topH + availH*0.5 - cssLiqR*1.6 - 100;
+    if (gap >= 0 || (cw - cssLiqR*3.2)/2 > 190 || topH >= 130) break;
+    topH = Math.min(130, topH + Math.ceil(-gap));
+  }
   liqR = cssLiqR*dpr; simScale = liqR/CUP_R;
   center = [W/2, Hh - (topH + availH*0.5)*dpr];
   { // fill ring sits on the saucer just outside the cup rim
@@ -695,7 +702,7 @@ function layout(){
     $('#ringVal').style.strokeDasharray = 2*Math.PI*rr; ringLen = 2*Math.PI*rr;
     // dot at half full: where the jug drops low
     $('#ringMid').setAttribute('cx', size/2); $('#ringMid').setAttribute('cy', size/2 + rr);
-    $('#status').style.top = Math.round(cy + cssLiqR*1.62 + 6) + 'px';
+    $('#status').style.top = Math.round(Math.min(cy + cssLiqR*1.62 + 6, ch - (cw < 700 ? 124 : 90))) + 'px';   // under the saucer, but never behind the bar
   }
   { // steam over the upper half of the cup
     const sw = cssLiqR*1.1, cx = center[0]/dpr, cy = (Hh - center[1])/dpr, st = $('#steam');
@@ -924,7 +931,7 @@ function served(){
 // Manual: low unless High is held. Holding High lifts the jug in either mode.
 function autoHeight(){
   if (holdHigh) return 1;
-  if (manual) return 0;
+  if (manual && window.innerWidth >= 700) return 0;   // phones have no High button, so the jug stays automatic there
   if (ptr.active && ptr.cut) return 1;
   return 1 - smooth(DROP_AT-0.05, DROP_AT+0.08, fill);
 }
