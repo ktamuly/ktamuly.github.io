@@ -262,7 +262,7 @@ const PRESSURE_ITERS = 30;
 const JET = 0.35;        // forward push of a low pour, uv/s
 const START_FILL = 0.3;  // the espresso alone
 const FILL_Q = 0.042;    // milk volume per second at medium flow; the level rises slower as the cup widens toward the rim
-const TUNE = {cutK:0.27, cutR:0.034, cutS:0.5, punch:0.2, punchW:0.012, highSrc:0};   // the finishing cut: how hard a high stream drags foam, and how fine a line it scores
+const TUNE = {cutK:0.27, cutR:0.015, cutS:0.5, punch:0.2, punchW:0.012, highSrc:0};   // the finishing cut: how hard a high stream drags foam, and how fine a line it scores
 const DROP_AT = 0.5;     // the jug comes down once the cup is half full
 
 // ---------- milks ----------
@@ -822,8 +822,8 @@ function handleInput(dt){
   }
   const ramp = Math.min(1, ptr.t/0.25);
   const press = ptr.type === 'pen' ? 0.3 + 1.4*ptr.pressure : 1;
-  // automatic jug: a quick, straight push away from you is the finishing cut; the jug lifts and stays up until you let go
-  if (!manual && !ptr.cut && fill > DROP_AT && ptr.drift[1] > 0.45 && ptr.drift[1] > 1.3*Math.abs(ptr.drift[0])) ptr.cut = true;
+  // automatic jug: a quick, straight push away from you is the finishing cut; the jug lifts at once and stays up until you let go
+  if (!manual && !ptr.cut && fill > DROP_AT && ptr.drift[1] > 0.45 && ptr.drift[1] > 1.3*Math.abs(ptr.drift[0])) { ptr.cut = true; height = 1; }
   const h = height;
   const gate = smooth(0.36, 0.48, fill);  // below this the surface is too deep: milk sinks whatever the jug height
   const fw = (1 - smooth(0.25, 0.65, h))*gate;          // how much foam surfaces (low)
