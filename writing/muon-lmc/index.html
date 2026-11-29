@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do AdamW and Muon end up in the same valley?</title>
+<meta name="description" content="A small experiment on a 6-layer transformer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+:root { --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --rule: #dedede; --link: #5a4208; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+main { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding-block: 48px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.field { position: fixed; left: 0; bottom: 0; z-index: 0; width: 100%; height: 260px; image-rendering: pixelated; pointer-events: none; }
+@view-transition { navigation: auto; }
+h1 { font-size: 1.35em; line-height: 1.25; margin: 0 0 0.3em; font-weight: 600; text-wrap: balance; }
+nav { margin: 0 0 1.8em; color: var(--muted); }
+.site { margin: 0 0 0.2em; font-weight: 600; }
+.site a { color: var(--fg); text-decoration: none; }
+nav a, nav span { margin-right: 1.1em; }
+nav span { color: var(--fg); font-weight: 600; }
+p { margin: 1.6em 0 0.4em; }
+ul, ol { margin: 0.3em 0; padding-left: 1.5em; }
+li { margin: 0.25em 0; }
+a { color: var(--link); text-underline-offset: 0.18em; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.when { color: var(--muted); }
+.as { font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", sans-serif; margin-left: 0.5em; }
+.pin { margin: 0 0 1em; }
+footer { margin-top: 3.2em; display: flex; flex-wrap: wrap; gap: 0.5em 1.8em; }
+footer svg { vertical-align: -0.14em; margin-right: 0.4em; }
+.pin svg { vertical-align: -0.08em; margin-right: 0.15em; }
+/* article */
+.post h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+.post .dek { margin: 0 0 0.5em; font-style: italic; }
+.post .date { color: var(--muted); margin: 0 0 2em; }
+.post h2 { font-size: 1.2em; line-height: 1.3; margin: 2.4em 0 0.6em; padding-top: 1.4em; border-top: 1px solid var(--rule); }
+.post h3 { font-size: 1.05em; line-height: 1.35; margin: 2em 0 0.5em; }
+.post h4 { font-size: 1em; margin: 1.6em 0 0.4em; color: var(--muted); }
+.post p { margin: 0.9em 0; }
+.post li { margin: 0.45em 0; }
+.post code { background: #f3f1ea; padding: 0.05em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
+figure { margin: 1.6em 0 1.8em; }
+figure svg { display: block; width: 100%; height: auto; font-family: inherit; }
+figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 0.7em; }
+.post .figtitle { font-weight: 600; margin: 0 0 0.9em; text-wrap: balance; }
+figure { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 1.2em 0; }
+.scroll { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 0.35em 1em 0.35em 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); border-bottom-color: #9a9a9a; white-space: normal; min-width: 5em; vertical-align: bottom; }
+td.long { white-space: normal; min-width: 18em; }
+.post .math { text-align: center; margin: 1.4em 0; overflow-x: auto; white-space: nowrap;
+  font: 1.25em/1.6 "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
+.post .math sub, .post .math sup { font-size: 0.7em; }
+</style>
+</head>
+<body>
+<main class="post">
+<p class="site"><a href="../../">Kaustav Tamuly</a></p>
+<nav aria-label="Site"><a href="../../">About</a><a href="../../papers/">Papers</a><a href="../../writing/">Writing</a><a href="../../projects/">Projects</a></nav>
+<h1>Do AdamW and Muon end up in the same valley?</h1>
+<p class="dek">A small experiment on a 6-layer transformer</p>
+<p class="date">November 2026</p>
+<p>Train a network part of the way, make two copies, and finish each copy on a different shuffle of the data. <a href="https://arxiv.org/abs/1912.05671">Frankle et al. (2020)</a> showed that if the copies split after an early point in training, they end up linearly connected: blend their weights in any proportion and the loss stays as low as at either end. In that sense the two copies sit in the same valley.</p>
+<p>I wanted to know whether this survives a change of optimizer. Muon's weights look different from AdamW's, and a <a href="https://arxiv.org/abs/2605.09991">recent paper</a> connected separately trained AdamW and Muon transformers by aligning their neurons and then following a bent path. So I split copies from a shared checkpoint and finished some with AdamW and some with Muon.</p>
+<p><strong>Main takeaways:</strong></p>
+<ul><li><strong>After a shared 10% of training, the optimizer does not add a barrier of its own.</strong> The barrier between an AdamW copy and a Muon copy is lower than the barrier between two Muon copies.</li><li><strong>After a shared 60%, every pair is connected with no barrier</strong>, AdamW with Muon included.</li><li><strong>Muon copies drift further apart than AdamW copies.</strong> At the 10% split, the barrier between two Muon copies is about 3.5 times the barrier between two AdamW copies. Muon also ran at twice AdamW's learning rate, which could explain this on its own.</li></ul>
+<p>The full setup is at the end. Two terms are needed before the charts:</p>
+<ul><li><strong>Barrier:</strong> how far the loss rises along the straight line between two finished copies.</li><li><strong>Trunk:</strong> the shared part of training, before the copies split. I ran everything twice, once with the trunk trained by AdamW and once with the trunk trained by Muon. In both cases, after the split, some copies continue with AdamW and some with Muon.</li></ul>
+<h2>Result</h2>
+<p>The first chart is for the AdamW trunk, with the copies splitting off after 10% of training.</p>
+<figure><p class="figtitle">AdamW trunk: mixing two copies raises the loss least for two AdamW copies and most for two Muon copies</p><svg viewBox="0 0 640 330" role="img" aria-label="Line chart for copies whose shared first 10% of training used AdamW. It shows how far the loss rises when the weights of two copies are mixed, from all of the first copy on the left to all of the second on the right. The rise peaks at a 50/50 mix: about 0.34 for two Muon copies, 0.22 for an AdamW copy and a Muon copy, and 0.10 for two AdamW copies." xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1a1a1a"><text x="0.0" y="12.0" text-anchor="start" fill="#6b6b6b" font-weight="400" font-size="11">rise in loss when the two copies are mixed (nats per byte)</text><line x1="40" x2="626" y1="286.0" y2="286.0" stroke="#e4e4e4"/><text x="34.0" y="290.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0</text><line x1="40" x2="626" y1="223.0" y2="223.0" stroke="#e4e4e4"/><text x="34.0" y="227.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.1</text><line x1="40" x2="626" y1="160.0" y2="160.0" stroke="#e4e4e4"/><text x="34.0" y="164.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.2</text><line x1="40" x2="626" y1="97.0" y2="97.0" stroke="#e4e4e4"/><text x="34.0" y="101.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.3</text><line x1="40" x2="626" y1="34.0" y2="34.0" stroke="#e4e4e4"/><text x="34.0" y="38.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.4</text><line x1="40.0" x2="40.0" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="40.0" y="305.0" text-anchor="start" fill="#6b6b6b" font-weight="400" font-size="11">all first copy</text><line x1="186.5" x2="186.5" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="186.5" y="305.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">75/25</text><line x1="333.0" x2="333.0" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="333.0" y="305.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">50/50 mix</text><line x1="479.5" x2="479.5" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="479.5" y="305.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">25/75</text><line x1="626.0" x2="626.0" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="626.0" y="305.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">all second copy</text><text x="626.0" y="326.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">share of each copy&#x27;s weights in the mixed model</text><path d="M40.0,286.0 L98.6,270.8 L157.2,221.6 L215.8,152.4 L274.4,92.7 L333.0,69.0 L391.6,91.3 L450.2,150.6 L508.8,220.3 L567.4,270.6 L626.0,286.0" fill="none" stroke="#a67c1e" stroke-width="3.4" stroke-linejoin="round"/><path d="M40.0,286.0 L98.6,272.0 L157.2,238.9 L215.8,196.0 L274.4,160.1 L333.0,150.0 L391.6,171.5 L450.2,211.8 L508.8,252.1 L567.4,278.7 L626.0,286.0" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 5"/><path d="M40.0,286.0 L98.6,280.5 L157.2,265.8 L215.8,246.9 L274.4,230.6 L333.0,223.8 L391.6,230.5 L450.2,246.9 L508.8,265.8 L567.4,280.5 L626.0,286.0" fill="none" stroke="#3f74ad" stroke-width="2.4" stroke-linejoin="round"/><text x="333.0" y="60.0" text-anchor="middle" fill="#a67c1e" font-weight="600" font-size="12.5">Muon and Muon</text><text x="333.0" y="141.0" text-anchor="middle" fill="#1a1a1a" font-weight="600" font-size="12.5">AdamW and Muon</text><text x="333.0" y="214.8" text-anchor="middle" fill="#3f74ad" font-weight="600" font-size="12.5">AdamW and AdamW</text></svg><figcaption>The first 10% of training was shared and used AdamW. The left end of each curve is one finished copy, the right end is the other, and the points in between are models whose weights are a mix of the two. The height is how far the held-out loss rises above the two copies' own losses. For the dashed curve, the first copy is the AdamW one and the second is the Muon one. Each curve is the mean of three pairs.</figcaption></figure>
+<p>Two AdamW copies are the easiest to connect, and two Muon copies the hardest. The AdamW and Muon pair falls in between. If the optimizer sent the copies to different valleys, I would expect that pair to be the highest of the three.</p>
+<p>The trunk could matter here. On an AdamW trunk, the AdamW copies carry on with the same optimizer while the Muon copies have to switch. So the second chart repeats the comparison on the Muon trunk, where it is the AdamW copies that switch.</p>
+<figure><p class="figtitle">Muon trunk: the same order, at about half the height</p><svg viewBox="0 0 640 330" role="img" aria-label="Line chart for copies whose shared first 10% of training used Muon. It shows how far the loss rises when the weights of two copies are mixed, from all of the first copy on the left to all of the second on the right. The rise peaks at a 50/50 mix: about 0.16 for two Muon copies, 0.12 for an AdamW copy and a Muon copy, and 0.04 for two AdamW copies." xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1a1a1a"><text x="0.0" y="12.0" text-anchor="start" fill="#6b6b6b" font-weight="400" font-size="11">rise in loss when the two copies are mixed (nats per byte)</text><line x1="40" x2="626" y1="286.0" y2="286.0" stroke="#e4e4e4"/><text x="34.0" y="290.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0</text><line x1="40" x2="626" y1="223.0" y2="223.0" stroke="#e4e4e4"/><text x="34.0" y="227.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.05</text><line x1="40" x2="626" y1="160.0" y2="160.0" stroke="#e4e4e4"/><text x="34.0" y="164.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.1</text><line x1="40" x2="626" y1="97.0" y2="97.0" stroke="#e4e4e4"/><text x="34.0" y="101.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.15</text><line x1="40" x2="626" y1="34.0" y2="34.0" stroke="#e4e4e4"/><text x="34.0" y="38.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0.2</text><line x1="40.0" x2="40.0" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="40.0" y="305.0" text-anchor="start" fill="#6b6b6b" font-weight="400" font-size="11">all first copy</text><line x1="186.5" x2="186.5" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="186.5" y="305.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">75/25</text><line x1="333.0" x2="333.0" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="333.0" y="305.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">50/50 mix</text><line x1="479.5" x2="479.5" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="479.5" y="305.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">25/75</text><line x1="626.0" x2="626.0" y1="286.0" y2="291.0" stroke="#6b6b6b"/><text x="626.0" y="305.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">all second copy</text><text x="626.0" y="326.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">share of each copy&#x27;s weights in the mixed model</text><path d="M40.0,286.0 L98.6,269.7 L157.2,221.4 L215.8,160.0 L274.4,109.5 L333.0,90.1 L391.6,109.6 L450.2,159.6 L508.8,220.7 L567.4,269.4 L626.0,286.0" fill="none" stroke="#a67c1e" stroke-width="3.4" stroke-linejoin="round"/><path d="M40.0,286.0 L98.6,266.1 L157.2,223.8 L215.8,176.8 L274.4,142.6 L333.0,133.8 L391.6,154.1 L450.2,194.4 L508.8,239.4 L567.4,274.3 L626.0,286.0" fill="none" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 5"/><path d="M40.0,286.0 L98.6,281.6 L157.2,268.5 L215.8,252.2 L274.4,237.9 L333.0,231.6 L391.6,237.9 L450.2,252.5 L508.8,268.9 L567.4,282.0 L626.0,286.0" fill="none" stroke="#3f74ad" stroke-width="2.4" stroke-linejoin="round"/><text x="333.0" y="81.1" text-anchor="middle" fill="#a67c1e" font-weight="600" font-size="12.5">Muon and Muon</text><text x="333.0" y="124.8" text-anchor="middle" fill="#1a1a1a" font-weight="600" font-size="12.5">AdamW and Muon</text><text x="333.0" y="222.6" text-anchor="middle" fill="#3f74ad" font-weight="600" font-size="12.5">AdamW and AdamW</text></svg><figcaption>The same chart when the shared first 10% of training used Muon. The vertical axis stops at 0.2 here, against 0.4 in the chart above.</figcaption></figure>
+<p>The order is the same. The table gives the peak of each curve, for later splits as well.</p>
+<div class="scroll"><table><thead><tr><th>Trunk</th><th>Shared training</th><th>AdamW and AdamW</th><th>Muon and Muon</th><th>AdamW and Muon</th></tr></thead><tbody><tr><td>AdamW</td><td>10%</td><td>0.099</td><td>0.344</td><td>0.216</td></tr><tr><td>AdamW</td><td>30%</td><td>0.003</td><td>0.041</td><td>0.029</td></tr><tr><td>AdamW</td><td>60%</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Muon</td><td>10%</td><td>0.043</td><td>0.156</td><td>0.121</td></tr><tr><td>Muon</td><td>30%</td><td>0</td><td>0.016</td><td>0.016</td></tr><tr><td>Muon</td><td>60%</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>From 10% on, the barrier between an AdamW copy and a Muon copy sits between the two same-optimizer barriers, under both trunks. The AdamW and Muon pairs in the table saw identical batches, so the optimizer is the only difference between them. Giving them different batches barely changes the number: 0.233 against 0.216.</p>
+<p>Before that, at 0% and 2%, every pair has a barrier above 0.6, so those splits do not separate the optimizers either way.</p>
+<p>The barrier follows distance. At the 10% split, two Muon copies end up 1.4 to 1.6 times as far apart in weight space as two AdamW copies, and an AdamW copy and a Muon copy are about as far apart as two Muon copies.</p>
+<p>Connected weights do not have to look alike. At the 30% split on the AdamW trunk, the Muon copy's MLP input matrices spread their weight over about three times as many directions as the AdamW copy's (a stable rank of 48 against 15) and are 25% larger. The barrier between the two is 0.029.</p>
+<h2>Setup</h2>
+<p><strong>Model and data:</strong> a 6-layer GPT with 10.8M parameters, trained for 5,000 steps to predict the next byte of enwik8, which is Wikipedia text.</p>
+<p><strong>Optimizers:</strong> AdamW, and <a href="https://kellerjordan.github.io/posts/muon/">Muon</a> on every weight matrix inside the transformer blocks, which is 98% of the parameters. The embeddings use AdamW in both. Muon's update is scaled to the size of AdamW's, as in <a href="https://arxiv.org/abs/2502.16982">Moonlight</a>. Each optimizer runs at the best of four learning rates: 0.002 for AdamW, with a final loss of 1.047 nats per byte, and 0.004 for Muon, with 1.003.</p>
+<p><strong>Splitting:</strong> Both trunks start from the same random initialization, one trained with AdamW and the other with Muon. I saved each trunk at 0%, 2%, 10%, 30% and 60% of training, and from every saved point I continued training six copies to the end: three with AdamW and three with Muon, over three different data orders, so that the first AdamW copy and the first Muon copy see exactly the same batches. The optimizer state is reset for every copy.</p>
+<p><strong>Barrier:</strong> To compare two finished copies, I interpolate linearly between their weights at 11 points and evaluate each interpolated model on held-out text. The barrier is the largest amount by which that loss exceeds the straight line joining the two copies' own losses. It is measured in nats per byte and averaged over three pairs.</p>
+</main>
+<canvas id="field" class="field" aria-hidden="true"></canvas>
+<script>
+// A soft pixel wheat field that sways in the wind. Drawn at half resolution and scaled up without smoothing.
+(function () {
+  var c = document.getElementById("field");
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext("2d"), S = 2, H = 130, MAXW = 2000, W = 0, img, d;
+  var seed = 20261123;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+  // far to near: density per pixel of width, height range, colours (stem, ear, ear edge, awn), how much it moves
+  var LAYERS = [
+    { n: 0.34, h: [44, 74],  stem: [240, 231, 201], ear: [236, 224, 186], edge: [231, 216, 171], awn: [243, 236, 213], sway: 0.75 },
+    { n: 0.28, h: [54, 94],  stem: [232, 217, 166], ear: [226, 206, 145], edge: [218, 195, 126], awn: [237, 224, 181], sway: 0.9 },
+    { n: 0.22, h: [62, 112], stem: [221, 199, 134], ear: [214, 187, 110], edge: [203, 173, 93],  awn: [230, 212, 154], sway: 1.0 }
+  ];
+  var stalks = [];
+  LAYERS.forEach(function (L) {
+    for (var i = 0, n = Math.round(L.n * MAXW); i < n; i++) {
+      stalks.push({
+        L: L, x: rnd() * MAXW, h: L.h[0] + rnd() * (L.h[1] - L.h[0]), stiff: 0.65 + rnd() * 0.7, lag: rnd() * 0.9,
+        ear: 7 + Math.floor(rnd() * 6), droop: 0.15 + rnd() * 0.35,
+        leaf: rnd() < 0.4 ? { at: 0.25 + rnd() * 0.35, len: 5 + Math.floor(rnd() * 6), dir: rnd() < 0.5 ? -1 : 1 } : null
+      });
+    }
+  });
+  var GRASS = { stem: [228, 211, 156], sway: 0.6 }, blades = [];
+  for (var g = 0; g < MAXW * 0.8; g++) blades.push({ x: rnd() * MAXW, h: 5 + rnd() * rnd() * 26, stiff: 0.6 + rnd() * 0.8, lag: rnd() });
+
+  var FAINT = 77;   // how solid the wheat is, out of 255
+  function px(x, y, col) {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || x >= W || y < 0 || y >= H) return;
+    var i = (y * W + x) * 4;
+    d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = FAINT;
+  }
+  // Tip displacement as a fraction of height: a steady lean plus gusts that travel across the field.
+  function wind(x, t) {
+    return 0.08 + 0.13 * Math.sin(x * 0.011 - t * 0.8) + 0.06 * Math.sin(x * 0.029 - t * 1.5 + 1.3) + 0.05 * Math.sin(x * 0.0037 - t * 0.3);
+  }
+  function draw(t) {
+    for (var z = 0; z < d.length; z += 4) d[z + 3] = 0;
+    for (var n = 0; n < stalks.length; n++) {
+      var s = stalks[n];
+      if (s.x > W + 30) continue;
+      var L = s.L, w = wind(s.x, t - s.lag) * s.stiff * L.sway, tip = w * s.h, k, f;
+      for (k = 0; k < s.h; k++) { f = k / s.h; px(s.x + tip * f * f, H - 1 - k, L.stem); }   // the stem bends more toward the top
+      if (s.leaf) {
+        f = s.leaf.at;
+        var lx = s.x + tip * f * f, ly = H - 1 - f * s.h, m = s.leaf.len;
+        for (k = 1; k <= m; k++) px(lx + s.leaf.dir * k + w * k * 0.5, ly - Math.sin(k / m * 2.4) * m * 0.45, L.stem);
+      }
+      var x0 = s.x + tip, y0 = H - 1 - s.h, slope = 2 * w + (w >= 0 ? s.droop : -s.droop);       // the ear hangs over, downwind
+      for (k = 0; k < s.ear; k++) {
+        var ex = x0 + slope * k * (1 + k * 0.05), ey = y0 - k + Math.abs(slope) * k * k * 0.035, side = k % 2 ? 1 : -1;
+        px(ex, ey, L.ear);
+        if (k > 0 && k < s.ear - 1) { px(ex + side, ey, L.edge); if (k > 1 && k < s.ear - 2) px(ex - side, ey, L.ear); }
+        if (k % 2 && k < s.ear - 1) { var sd = (k >> 1) % 2 ? 1 : -1; for (var j = 1; j < 4; j++) px(ex + sd * (1 + j) + slope * j, ey - j, L.awn); }
+      }
+    }
+    for (var b = 0; b < blades.length; b++) {
+      var bl = blades[b];
+      if (bl.x > W + 10) continue;
+      var bw = wind(bl.x, t - bl.lag) * bl.stiff * GRASS.sway * 1.6 * bl.h;
+      for (var q = 0; q < bl.h; q++) { var ff = q / bl.h; px(bl.x + bw * ff * ff, H - 1 - q, GRASS.stem); }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function size() {
+    W = Math.min(MAXW, Math.ceil(c.clientWidth / S));
+    c.width = W; c.height = H;
+    img = ctx.createImageData(W, H); d = img.data;
+  }
+  // The wind runs on the wall clock, so the field carries on from the same moment on every page.
+  function now() { return Date.now() / 1000 - 1764000000; }
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, last = -1e9;
+  function frame(ts) {
+    if (Math.min(MAXW, Math.ceil(c.clientWidth / S)) !== W) size();
+    if (W > 0 && ts - last > 80) { last = ts; draw(now()); }                                               // about 12 frames a second
+    requestAnimationFrame(frame);
+  }
+  size();
+  if (W > 0) draw(still ? 0 : now());                                                                      // in place before the first paint
+  window.addEventListener("resize", function () { size(); if (W > 0) draw(still ? 0 : now()); });
+  if (!still) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

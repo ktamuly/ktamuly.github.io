@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projects by Kaustav Tamuly</title>
 <meta name="description" content="Projects by Kaustav Tamuly.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
 <style>
 :root { --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --rule: #dedede; --link: #5a4208; color-scheme: light; }
 * { box-sizing: border-box; }
@@ -27,6 +27,11 @@ li { margin: 0.25em 0; }
 a { color: var(--link); text-underline-offset: 0.18em; }
 a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .when { color: var(--muted); }
+.as { font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", sans-serif; margin-left: 0.5em; }
+.pin { margin: 0 0 1em; }
+footer { margin-top: 3.2em; display: flex; flex-wrap: wrap; gap: 0.5em 1.8em; }
+footer svg { vertical-align: -0.14em; margin-right: 0.4em; }
+.pin svg { vertical-align: -0.08em; margin-right: 0.15em; }
 /* article */
 .post h1 { font-size: 1.5em; margin-bottom: 0.4em; }
 .post .dek { margin: 0 0 0.5em; font-style: italic; }
@@ -54,11 +59,16 @@ td.long { white-space: normal; min-width: 18em; }
 </head>
 <body>
 <main>
-<h1>Kaustav Tamuly</h1>
-<nav aria-label="Site"><a href="../">About</a><a href="../writing/">Writing</a><span>Projects</span></nav>
+<h1>Kaustav Tamuly <span lang="as" class="as">কৌস্তভ তামুলী</span></h1>
+<nav aria-label="Site"><a href="../">About</a><a href="../papers/">Papers</a><a href="../writing/">Writing</a><span>Projects</span></nav>
 <ul>
   <li><a href="tiny-voca-hindi/">tiny-voca Hindi</a>, a 4.5M-parameter Hindi text-to-speech model that runs in your browser</li>
 </ul>
+<footer>
+<a href="https://github.com/ktamuly"><svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>ktamuly</a>
+<a href="mailto:ktamuly2@gmail.com"><svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" d="M1.5 3.5h13v9h-13z M1.5 4l6.5 5 6.5-5"/></svg>ktamuly2@gmail.com</a>
+<a href="../latte/"><svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M2.5 6.5h8.5v3.5a3 3 0 0 1-3 3H5.5a3 3 0 0 1-3-3z M11 7.5h1.1a1.5 1.5 0 0 1 0 3H11 M5 2c.7.8-.7 1.5 0 2.4 M8 2c.7.8-.7 1.5 0 2.4"/></svg>pour a coffee</a>
+</footer>
 </main>
 <canvas id="field" class="field" aria-hidden="true"></canvas>
 <script>
