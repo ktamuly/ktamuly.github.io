@@ -55,6 +55,17 @@ td.long { white-space: normal; min-width: 18em; }
 .post .math { text-align: center; margin: 1.4em 0; overflow-x: auto; white-space: nowrap;
   font: 1.25em/1.6 "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
 .post .math sub, .post .math sup { font-size: 0.7em; }
+.post blockquote { margin: 1em 0; padding: 0.2em 0 0.2em 1em; border-left: 3px solid #a67c1e; color: var(--fg); }
+.board { margin: 0; font: inherit; font-size: 13px; line-height: 1.55; overflow-x: auto; background: #f7f5ee; padding: 0.9em 1em; border-radius: 3px; }
+.board mark { background: #f0dfb4; color: inherit; font-weight: 600; padding: 0 0.15em; }
+.board .cap { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; }
+.board .tag { display: inline-block; min-width: 1.35em; margin-left: 0.25em; padding: 0 0.3em; border-radius: 1em; background: #a67c1e; color: #fff; font-size: 11px; font-weight: 600; text-align: center; line-height: 1.4; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .ba { grid-template-columns: 1fr; } }
+details.setup { margin: 2.4em 0 0; padding-top: 1.4em; border-top: 1px solid var(--rule); }
+details.setup summary { font-size: 1.2em; font-weight: 600; line-height: 1.3; cursor: pointer; }
+details.setup summary .hint { font-size: 0.7em; font-weight: 400; color: var(--muted); }
+details.setup[open] summary { margin-bottom: 0.6em; }
 </style>
 </head>
 <body>
@@ -62,6 +73,7 @@ td.long { white-space: normal; min-width: 18em; }
 <h1>Kaustav Tamuly <span lang="as" class="as">কৌস্তভ তামুলী</span></h1>
 <nav aria-label="Site"><a href="../">About</a><a href="../papers/">Papers</a><span>Writing</span><a href="../projects/">Projects</a></nav>
 <ul>
+<li><a href="scratchpad-edits/">What does a model do when someone edits its notes mid-task?</a> <span class="when">(November 2026)</span></li>
 <li><a href="muon-lmc/">Do AdamW and Muon end up in the same valley?</a> <span class="when">(November 2026)</span></li>
 <li><a href="muon-edge/">Does momentum move Muon's edge of stability?</a> <span class="when">(November 2026)</span></li>
 <li><a href="inkling-2-mini/">I tested Goodfire's idea about Inkling 2 Mini's loop</a> <span class="when">(November 2026)</span></li>
