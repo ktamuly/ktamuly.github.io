@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does momentum move Muon&#x27;s edge of stability?</title>
+<meta name="description" content="A tiny experiment">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+:root { --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --rule: #dedede; --link: #5a4208; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+main { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding-block: 48px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.field { position: fixed; left: 0; bottom: 0; z-index: 0; width: 100%; height: 260px; image-rendering: pixelated; pointer-events: none; }
+@view-transition { navigation: auto; }
+h1 { font-size: 1.35em; line-height: 1.25; margin: 0 0 0.3em; font-weight: 600; text-wrap: balance; }
+nav { margin: 0 0 1.8em; color: var(--muted); }
+.site { margin: 0 0 0.2em; font-weight: 600; }
+.site a { color: var(--fg); text-decoration: none; }
+nav a, nav span { margin-right: 1.1em; }
+nav span { color: var(--fg); font-weight: 600; }
+p { margin: 1.6em 0 0.4em; }
+ul, ol { margin: 0.3em 0; padding-left: 1.5em; }
+li { margin: 0.25em 0; }
+a { color: var(--link); text-underline-offset: 0.18em; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.when { color: var(--muted); }
+.as { font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", sans-serif; margin-left: 0.5em; }
+.pin { margin: 0 0 1em; }
+footer { margin-top: 3.2em; display: flex; flex-wrap: wrap; gap: 0.5em 1.8em; }
+footer svg { vertical-align: -0.14em; margin-right: 0.4em; }
+.pin svg { vertical-align: -0.08em; margin-right: 0.15em; }
+/* article */
+.post h1 { font-size: 1.5em; margin-bottom: 0.4em; }
+.post .dek { margin: 0 0 0.5em; font-style: italic; }
+.post .date { color: var(--muted); margin: 0 0 2em; }
+.post h2 { font-size: 1.2em; line-height: 1.3; margin: 2.4em 0 0.6em; padding-top: 1.4em; border-top: 1px solid var(--rule); }
+.post h3 { font-size: 1.05em; line-height: 1.35; margin: 2em 0 0.5em; }
+.post h4 { font-size: 1em; margin: 1.6em 0 0.4em; color: var(--muted); }
+.post p { margin: 0.9em 0; }
+.post li { margin: 0.45em 0; }
+.post code { background: #f3f1ea; padding: 0.05em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
+figure { margin: 1.6em 0 1.8em; }
+figure svg { display: block; width: 100%; height: auto; font-family: inherit; }
+figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 0.7em; }
+.post .figtitle { font-weight: 600; margin: 0 0 0.9em; text-wrap: balance; }
+figure { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 1.2em 0; }
+.scroll { overflow-x: auto; margin: 1.1em 0; }
+table { border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 0.35em 1em 0.35em 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); border-bottom-color: #9a9a9a; white-space: normal; min-width: 5em; vertical-align: bottom; }
+td.long { white-space: normal; min-width: 18em; }
+.post .math { text-align: center; margin: 1.4em 0; overflow-x: auto; white-space: nowrap;
+  font: 1.25em/1.6 "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif; }
+.post .math sub, .post .math sup { font-size: 0.7em; }
+.post blockquote { margin: 1em 0; padding: 0.2em 0 0.2em 1em; border-left: 3px solid #a67c1e; color: var(--fg); }
+.board { margin: 0; font: inherit; font-size: 13px; line-height: 1.55; overflow-x: auto; background: #f7f5ee; padding: 0.9em 1em; border-radius: 3px; }
+.board mark { background: #f0dfb4; color: inherit; font-weight: 600; padding: 0 0.15em; }
+.board .cap { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; }
+.board .tag { display: inline-block; min-width: 1.35em; margin-left: 0.25em; padding: 0 0.3em; border-radius: 1em; background: #a67c1e; color: #fff; font-size: 11px; font-weight: 600; text-align: center; line-height: 1.4; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .ba { grid-template-columns: 1fr; } }
+details.setup { margin: 2.4em 0 0; padding-top: 1.4em; border-top: 1px solid var(--rule); }
+details.setup summary { font-size: 1.2em; font-weight: 600; line-height: 1.3; cursor: pointer; }
+details.setup summary .hint { font-size: 0.7em; font-weight: 400; color: var(--muted); }
+details.setup[open] summary { margin-bottom: 0.6em; }
+</style>
+</head>
+<body>
+<main class="post">
+<p class="site"><a href="../../">Kaustav Tamuly</a></p>
+<nav aria-label="Site"><a href="../../">About</a><a href="../../papers/">Papers</a><a href="../../tinkering/">Tinkering</a></nav>
+<h1>Does momentum move Muon's edge of stability?</h1>
+<p class="dek">A tiny experiment</p>
+<p class="date">November 2026</p>
+<p>When you train a network with gradient descent, the sharpness (the largest eigenvalue of the Hessian) goes up until it is about 2/η, where η is the learning rate, and then it stays near that value. This is called the edge of stability (<a href="https://arxiv.org/abs/2103.00065">Cohen et al., 2021</a>). <a href="https://arxiv.org/abs/2603.05002">Islamov et al. (2026)</a> showed that the same thing happens with Muon without momentum, if you measure the sharpness in the geometry that Muon uses. But people normally run Muon with momentum, usually β = 0.95 with Nesterov. Islamov et al. leave momentum to future work, and so does a later <a href="https://arxiv.org/abs/2609.34915">study of Muon for pretraining language models</a>. So I tested it with momentum on two small models, an MLP and a small CNN, which I trained on 5,000 CIFAR-10 images.</p>
+<p><strong>Main takeaways:</strong></p>
+<ul><li><strong>Momentum did not change the edge.</strong> Without momentum, the sharpness stays at about 2 × (gradient size) / η. With Nesterov momentum I got the same value for every β that I tried. The ratio of the two sides was 2.02 to 2.07 on the MLP and 2.02 to 2.05 on the CNN.</li><li><strong>Plain momentum was less clean than Nesterov.</strong> With β = 0.9 and 0.95 and no Nesterov, the ratio was anywhere between 1.8 and 2.4, and consecutive updates no longer pointed in opposite directions.</li><li><strong>Momentum made training faster, but it did not change the sharpness much.</strong> With Nesterov and β = 0.95, the MLP needed about 6 times fewer steps than without momentum to reach the same training loss, and the sharpness at that point was nearly the same. The learning rate had a much bigger effect. When I doubled it, the sharpness at the same loss was about 4 times lower.</li></ul>
+<h2>Where the edge is for Muon</h2>
+<p>In Muon, the gradient matrix of each layer is replaced with its polar factor. The polar factor has the same singular directions as the gradient, but all of its singular values are 1. So the step has the same length for every layer, however large the gradient is.</p>
+<p>To see where the edge is, look at how one step changes the loss L, up to second order. I write g for the gradient.</p>
+<p>For gradient descent, the step is −ηg:</p>
+<p class="math">Δ<i>L</i> ≈ − <i>η</i> ‖<i>g</i>‖<sup>2</sup> + ½ <i>η</i><sup>2</sup> <i>λ</i> ‖<i>g</i>‖<sup>2</sup></p>
+<p>Here λ is the curvature in the direction of the step. The loss goes up when the second term is larger than the first, which is when λ is above 2/η. The size of the gradient cancels.</p>
+<p>For Muon, the step is −η times the polar factor of g, and its length does not depend on the size of g:</p>
+<p class="math">Δ<i>L</i> ≈ − <i>η</i> ‖<i>g</i>‖<sub>*</sub> + ½ <i>η</i><sup>2</sup> <i>S</i></p>
+<p>Here ‖g‖* is the sum of the singular values of the gradient over all layers (the nuclear norm). I call it the gradient size. S is the curvature in the direction of the step. Now the loss goes up when S is above 2‖g‖*/η. The gradient size does not cancel, so the edge is lower when the gradient is smaller.</p>
+<p>So for Muon, the number to watch is this ratio, and the edge is where it equals 2:</p>
+<p class="math"><i>S</i> <i>η</i> / ‖<i>g</i>‖<sub>*</sub></p>
+<p>For S, I use the largest curvature over all the directions that a Muon step can have, which means that every layer has a spectral norm of at most 1. This is the sharpness that Islamov et al. define. It has no closed form, so I estimate it in the same way as they do, with a Frank-Wolfe search that uses Hessian-vector products.</p>
+<h2>Findings</h2>
+<p>Every number in this section is the median over the last 40% of a run.</p>
+<figure><p class="figtitle">With Nesterov momentum, the ratio stays at 2</p><svg viewBox="0 0 640 280" role="img" aria-label="Line chart over 2,500 training steps. Muon&#x27;s sharpness times the learning rate over the gradient size goes to 2 within the first 100 steps and stays there. The ordinary sharpness times the learning rate stays below 2 and falls towards 0." xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1a1a1a"><line x1="40" x2="622" y1="246.0" y2="246.0" stroke="#e4e4e4" stroke-dasharray="none"/><text x="32.0" y="250.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">0</text><line x1="40" x2="622" y1="168.7" y2="168.7" stroke="#e4e4e4" stroke-dasharray="none"/><text x="32.0" y="172.7" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">1</text><line x1="40" x2="622" y1="91.3" y2="91.3" stroke="#1a1a1a" stroke-dasharray="4 4"/><text x="32.0" y="95.3" text-anchor="end" fill="#1a1a1a" font-weight="600" font-size="11">2</text><line x1="40" x2="622" y1="14.0" y2="14.0" stroke="#e4e4e4" stroke-dasharray="none"/><text x="32.0" y="18.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">3</text><text x="40.0" y="262.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">0</text><text x="156.4" y="262.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">500</text><text x="272.8" y="262.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">1,000</text><text x="389.2" y="262.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">1,500</text><text x="505.6" y="262.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">2,000</text><text x="622.0" y="262.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">2,500</text><text x="622.0" y="278.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">training step</text><path d="M40.0,181.1 L63.3,155.4 L86.6,219.2 L109.8,232.8 L133.1,238.2 L156.4,240.6 L179.7,242.0 L203.0,243.0 L226.2,243.5 L249.5,244.0 L272.8,244.3 L296.1,244.5 L319.4,244.7 L342.6,244.7 L365.9,244.8 L389.2,244.8 L412.5,244.8 L435.8,244.8 L459.0,244.8 L482.3,244.8 L505.6,244.8 L528.9,244.8 L552.2,244.9 L575.4,244.9 L598.7,244.9 L622.0,244.9" fill="none" stroke="#3f74ad" stroke-width="1.5"/><circle cx="40.0" cy="181.1" r="2.2" fill="#3f74ad"/><circle cx="63.3" cy="155.4" r="2.2" fill="#3f74ad"/><circle cx="86.6" cy="219.2" r="2.2" fill="#3f74ad"/><circle cx="109.8" cy="232.8" r="2.2" fill="#3f74ad"/><circle cx="133.1" cy="238.2" r="2.2" fill="#3f74ad"/><circle cx="156.4" cy="240.6" r="2.2" fill="#3f74ad"/><circle cx="179.7" cy="242.0" r="2.2" fill="#3f74ad"/><circle cx="203.0" cy="243.0" r="2.2" fill="#3f74ad"/><circle cx="226.2" cy="243.5" r="2.2" fill="#3f74ad"/><circle cx="249.5" cy="244.0" r="2.2" fill="#3f74ad"/><circle cx="272.8" cy="244.3" r="2.2" fill="#3f74ad"/><circle cx="296.1" cy="244.5" r="2.2" fill="#3f74ad"/><circle cx="319.4" cy="244.7" r="2.2" fill="#3f74ad"/><circle cx="342.6" cy="244.7" r="2.2" fill="#3f74ad"/><circle cx="365.9" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="389.2" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="412.5" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="435.8" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="459.0" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="482.3" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="505.6" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="528.9" cy="244.8" r="2.2" fill="#3f74ad"/><circle cx="552.2" cy="244.9" r="2.2" fill="#3f74ad"/><circle cx="575.4" cy="244.9" r="2.2" fill="#3f74ad"/><circle cx="598.7" cy="244.9" r="2.2" fill="#3f74ad"/><circle cx="622.0" cy="244.9" r="2.2" fill="#3f74ad"/><path d="M40.0,212.7 L45.8,81.7 L51.6,39.4 L57.5,82.2 L63.3,86.3 L69.1,90.6 L74.9,88.9 L80.7,93.5 L86.6,92.0 L92.4,94.0 L98.2,91.0 L104.0,90.4 L109.8,89.9 L115.7,90.9 L121.5,92.0 L127.3,90.8 L133.1,90.8 L138.9,90.2 L144.8,89.3 L150.6,88.4 L156.4,91.2 L162.2,91.1 L168.0,90.0 L173.9,89.9 L179.7,90.6 L185.5,90.7 L191.3,91.0 L197.1,91.9 L203.0,91.4 L208.8,90.8 L214.6,92.2 L220.4,90.0 L226.2,90.6 L232.1,92.7 L237.9,90.9 L243.7,89.9 L249.5,89.7 L255.3,87.0 L261.2,88.9 L267.0,89.3 L272.8,91.1 L278.6,89.9 L284.4,90.0 L290.3,89.2 L296.1,89.8 L301.9,91.4 L307.7,88.7 L313.5,89.5 L319.4,91.1 L325.2,89.5 L331.0,90.9 L336.8,88.6 L342.6,88.7 L348.5,90.9 L354.3,89.2 L360.1,90.3 L365.9,89.4 L371.7,90.2 L377.6,90.2 L383.4,88.4 L389.2,89.8 L395.0,91.1 L400.8,90.3 L406.7,91.5 L412.5,91.0 L418.3,90.6 L424.1,89.1 L429.9,90.2 L435.8,89.3 L441.6,89.7 L447.4,89.9 L453.2,89.9 L459.0,89.6 L464.9,89.6 L470.7,89.1 L476.5,89.8 L482.3,88.4 L488.1,89.1 L494.0,90.0 L499.8,90.5 L505.6,89.2 L511.4,91.5 L517.2,91.6 L523.1,90.8 L528.9,89.1 L534.7,89.1 L540.5,88.9 L546.3,89.3 L552.2,86.9 L558.0,87.1 L563.8,87.3 L569.6,88.5 L575.4,88.4 L581.3,88.8 L587.1,89.6 L592.9,87.6 L598.7,89.4 L604.5,89.5 L610.4,88.0 L616.2,90.3 L622.0,88.8" fill="none" stroke="#a67c1e" stroke-width="2.2"/><text x="203.0" y="79.3" text-anchor="start" fill="#a67c1e" font-weight="600" font-size="11">Muon&#x27;s sharpness × η / gradient size</text><text x="203.0" y="234.0" text-anchor="start" fill="#3f74ad" font-weight="600" font-size="11">ordinary sharpness × η</text></svg><figcaption>MLP, Nesterov momentum with β = 0.95, η = 0.01. The dashed line at 2 is the edge. The ordinary sharpness is the largest eigenvalue of the Hessian.</figcaption></figure>
+<p>This run uses the setting that people normally use for Muon. The ratio gets to 2 within the first 100 steps and then stays close to it. I also plotted the ordinary sharpness times η. For gradient descent, that number would be at 2. Here it is below 2 for the whole run, and at the end it is more than 100 times lower. Islamov et al. saw the same gap without momentum.</p>
+<figure><p class="figtitle">The ratio is close to 2 in every setting except plain momentum with a high β</p><svg viewBox="0 0 640 274" role="img" aria-label="Dot plot of sharpness times learning rate over gradient size, one row per momentum setting. Every setting sits close to 2 except plain momentum at beta 0.9 and 0.95, which spread from 1.8 to 2.4." xmlns="http://www.w3.org/2000/svg" font-size="11" fill="#1a1a1a"><line x1="208.3" x2="208.3" y1="36" y2="244" stroke="#e4e4e4" stroke-width="1"/><text x="208.3" y="260.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">1.8</text><line x1="324.8" x2="324.8" y1="36" y2="244" stroke="#1a1a1a" stroke-width="1.2"/><text x="324.8" y="260.0" text-anchor="middle" fill="#1a1a1a" font-weight="600" font-size="11">2.0</text><line x1="441.3" x2="441.3" y1="36" y2="244" stroke="#e4e4e4" stroke-width="1"/><text x="441.3" y="260.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">2.2</text><line x1="557.8" x2="557.8" y1="36" y2="244" stroke="#e4e4e4" stroke-width="1"/><text x="557.8" y="260.0" text-anchor="middle" fill="#6b6b6b" font-weight="400" font-size="11">2.4</text><text x="616.0" y="273.0" text-anchor="end" fill="#6b6b6b" font-weight="400" font-size="11">sharpness × η / gradient size</text><circle cx="156" cy="14" r="4.5" fill="#a67c1e"/><text x="166.0" y="18.0" text-anchor="start" fill="#1a1a1a" font-weight="400" font-size="11">MLP (4 runs per row)</text><rect x="310" y="9.5" width="9" height="9" fill="#3f74ad"/><text x="326.0" y="18.0" text-anchor="start" fill="#1a1a1a" font-weight="400" font-size="11">CNN (1 run per row)</text><text x="138.0" y="62.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">No momentum</text><circle cx="346.3" cy="54.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="343.4" cy="54.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="367.3" cy="54.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="371.4" cy="54.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="322.6" y="59.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/><text x="138.0" y="90.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">Nesterov, β = 0.5</text><circle cx="345.1" cy="82.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="339.3" cy="82.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="367.9" cy="82.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="360.3" cy="82.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="347.6" y="87.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/><text x="138.0" y="118.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">Nesterov, β = 0.9</text><circle cx="342.8" cy="110.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="346.9" cy="110.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="366.1" cy="110.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="364.4" cy="110.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="349.4" y="115.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/><text x="138.0" y="146.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">Nesterov, β = 0.95</text><circle cx="338.7" cy="138.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="338.7" cy="138.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="349.8" cy="138.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="345.1" cy="138.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="331.3" y="143.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/><line x1="0" x2="640" y1="155" y2="155" stroke="#e4e4e4"/><text x="138.0" y="174.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">Plain, β = 0.5</text><circle cx="338.7" cy="166.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="334.7" cy="166.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="349.2" cy="166.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="348.6" cy="166.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="343.6" y="171.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/><text x="138.0" y="202.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">Plain, β = 0.9</text><circle cx="426.7" cy="194.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="455.2" cy="194.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="440.7" cy="194.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="486.7" cy="194.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="457.1" y="199.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/><text x="138.0" y="230.0" text-anchor="end" fill="#1a1a1a" font-weight="400" font-size="11">Plain, β = 0.95</text><circle cx="223.4" cy="222.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="221.1" cy="222.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="323.0" cy="222.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><circle cx="352.1" cy="222.0" r="4.5" fill="#a67c1e" fill-opacity="0.75" stroke="#fff" stroke-width="0.8"/><rect x="569.0" y="227.0" width="9" height="9" fill="#3f74ad" stroke="#fff" stroke-width="0.8"/></svg><figcaption>Each mark is one run: the median of sharpness × η / gradient size over the last 40% of training. The MLP runs cover two learning rates and two seeds.</figcaption></figure>
+<p>Without momentum, the ratio is 2.03 to 2.08 on the MLP and 2.00 on the CNN. This agrees with Islamov et al. With Nesterov momentum, the ratio is the same for every β. With plain momentum, it is the same for β = 0.5, but not for β = 0.9 and 0.95.</p>
+<p>In the runs where the ratio is off, the updates also behave differently. I measured the cosine between each update and the one before it:</p>
+<div class="scroll"><table><thead><tr><th>Momentum</th><th>Cosine between consecutive updates</th></tr></thead><tbody><tr><td>None, or β = 0.5</td><td>−0.92 to −0.99</td></tr><tr><td>Nesterov, β = 0.9 or 0.95</td><td>−0.61 to −0.93</td></tr><tr><td>Plain, β = 0.9 or 0.95</td><td>+0.06 to +0.44</td></tr></tbody></table></div>
+<p>At the edge, each update normally points almost opposite to the one before it. With plain momentum and a high β, that is no longer the case. In those runs, the update also overlaps less with the gradient. The inner product of the two is only 67% to 78% of the gradient size, and without momentum it is 100%.</p>
+<p>I think the reason is the following, but I have not tested it. At the edge, most of the gradient changes sign at every step, and a small part of it keeps the same sign. The running average multiplies the part that changes sign by (1 − β)/(1 + β), which is 2.6% for β = 0.95. After that, the part with the constant sign can be the larger one. With Nesterov, the current gradient is added again after the averaging, so the part that changes sign stays about three times larger.</p>
+<h2>Sharpness at the same loss</h2>
+<p>For the MLP runs, I looked at the first step where the training loss is below 0.002:</p>
+<div class="scroll"><table><thead><tr><th>Setting</th><th>Steps</th><th>Muon's sharpness S</th><th>Ordinary sharpness</th></tr></thead><tbody><tr><td>No momentum, η = 0.01</td><td>2,150 to 2,250</td><td>162 to 164</td><td>19</td></tr><tr><td>Nesterov β = 0.95, η = 0.01</td><td>350</td><td>151 to 155</td><td>14</td></tr><tr><td>Nesterov β = 0.95, η = 0.02</td><td>375 to 400</td><td>39 to 40</td><td>1.7</td></tr><tr><td>Plain β = 0.95, η = 0.01</td><td>325 to 350</td><td>81 to 94</td><td>6 to 8</td></tr></tbody></table></div>
+<p>With Nesterov momentum, the MLP gets to this loss about 6 times sooner, and the sharpness is nearly the same as without momentum. With double the learning rate, the sharpness is about 4 times lower. With plain momentum and β = 0.95, the sharpness is also lower, by 40% to 50%.</p>
+<h2>Limits</h2>
+<ul><li>The models are small, I used only 5,000 images, and every run is full batch.</li><li>I used a simplified Muon: the exact polar factor instead of the Newton-Schulz iteration, no scaling by the shape of the matrix, the same update for the biases, and no weight decay.</li><li>I have not tried mini-batches. The study of Muon for pretraining language models reports that consecutive updates have a positive cosine with momentum at batch size 32. So with Nesterov, the updates may not point in opposite directions when the gradient is noisy.</li></ul>
+<h2>Setup</h2>
+<p><strong>Data:</strong> the first 5,000 images of the CIFAR-10 training set, with a squared-error loss on one-hot labels. Every step uses all 5,000 images.</p>
+<p><strong>Models:</strong> an MLP with two hidden layers of 200 tanh units, and a small CNN with two convolution layers of 32 channels.</p>
+<p><strong>Optimizer:</strong> Muon with the exact polar factor, on every parameter. The momentum is a running average of the gradients, m ← βm + (1 − β)g. I used β = 0, 0.5, 0.9 and 0.95, each with and without Nesterov.</p>
+<p><strong>Runs:</strong> for the MLP, learning rates 0.01 and 0.02 with two seeds each, and 2,500 steps (28 runs). For the CNN, learning rate 0.01 with one seed, and 1,500 steps (7 runs).</p>
+</main>
+<canvas id="field" class="field" aria-hidden="true"></canvas>
+<script>
+// A soft pixel wheat field that sways in the wind. Drawn at half resolution and scaled up without smoothing.
+(function () {
+  var c = document.getElementById("field");
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext("2d"), S = 2, H = 130, MAXW = 2000, W = 0, img, d;
+  var seed = 20261123;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+  // far to near: density per pixel of width, height range, colours (stem, ear, ear edge, awn), how much it moves
+  var LAYERS = [
+    { n: 0.34, h: [44, 74],  stem: [240, 231, 201], ear: [236, 224, 186], edge: [231, 216, 171], awn: [243, 236, 213], sway: 0.75 },
+    { n: 0.28, h: [54, 94],  stem: [232, 217, 166], ear: [226, 206, 145], edge: [218, 195, 126], awn: [237, 224, 181], sway: 0.9 },
+    { n: 0.22, h: [62, 112], stem: [221, 199, 134], ear: [214, 187, 110], edge: [203, 173, 93],  awn: [230, 212, 154], sway: 1.0 }
+  ];
+  var stalks = [];
+  LAYERS.forEach(function (L) {
+    for (var i = 0, n = Math.round(L.n * MAXW); i < n; i++) {
+      stalks.push({
+        L: L, x: rnd() * MAXW, h: L.h[0] + rnd() * (L.h[1] - L.h[0]), stiff: 0.65 + rnd() * 0.7, lag: rnd() * 0.9,
+        ear: 7 + Math.floor(rnd() * 6), droop: 0.15 + rnd() * 0.35,
+        leaf: rnd() < 0.4 ? { at: 0.25 + rnd() * 0.35, len: 5 + Math.floor(rnd() * 6), dir: rnd() < 0.5 ? -1 : 1 } : null
+      });
+    }
+  });
+  var GRASS = { stem: [228, 211, 156], sway: 0.6 }, blades = [];
+  for (var g = 0; g < MAXW * 0.8; g++) blades.push({ x: rnd() * MAXW, h: 5 + rnd() * rnd() * 26, stiff: 0.6 + rnd() * 0.8, lag: rnd() });
+
+  var FAINT = 77;   // how solid the wheat is, out of 255
+  function px(x, y, col) {
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || x >= W || y < 0 || y >= H) return;
+    var i = (y * W + x) * 4;
+    d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = FAINT;
+  }
+  // Tip displacement as a fraction of height: a steady lean plus gusts that travel across the field.
+  function wind(x, t) {
+    return 0.08 + 0.13 * Math.sin(x * 0.011 - t * 0.8) + 0.06 * Math.sin(x * 0.029 - t * 1.5 + 1.3) + 0.05 * Math.sin(x * 0.0037 - t * 0.3);
+  }
+  function draw(t) {
+    for (var z = 0; z < d.length; z += 4) d[z + 3] = 0;
+    for (var n = 0; n < stalks.length; n++) {
+      var s = stalks[n];
+      if (s.x > W + 30) continue;
+      var L = s.L, w = wind(s.x, t - s.lag) * s.stiff * L.sway, tip = w * s.h, k, f;
+      for (k = 0; k < s.h; k++) { f = k / s.h; px(s.x + tip * f * f, H - 1 - k, L.stem); }   // the stem bends more toward the top
+      if (s.leaf) {
+        f = s.leaf.at;
+        var lx = s.x + tip * f * f, ly = H - 1 - f * s.h, m = s.leaf.len;
+        for (k = 1; k <= m; k++) px(lx + s.leaf.dir * k + w * k * 0.5, ly - Math.sin(k / m * 2.4) * m * 0.45, L.stem);
+      }
+      var x0 = s.x + tip, y0 = H - 1 - s.h, slope = 2 * w + (w >= 0 ? s.droop : -s.droop);       // the ear hangs over, downwind
+      for (k = 0; k < s.ear; k++) {
+        var ex = x0 + slope * k * (1 + k * 0.05), ey = y0 - k + Math.abs(slope) * k * k * 0.035, side = k % 2 ? 1 : -1;
+        px(ex, ey, L.ear);
+        if (k > 0 && k < s.ear - 1) { px(ex + side, ey, L.edge); if (k > 1 && k < s.ear - 2) px(ex - side, ey, L.ear); }
+        if (k % 2 && k < s.ear - 1) { var sd = (k >> 1) % 2 ? 1 : -1; for (var j = 1; j < 4; j++) px(ex + sd * (1 + j) + slope * j, ey - j, L.awn); }
+      }
+    }
+    for (var b = 0; b < blades.length; b++) {
+      var bl = blades[b];
+      if (bl.x > W + 10) continue;
+      var bw = wind(bl.x, t - bl.lag) * bl.stiff * GRASS.sway * 1.6 * bl.h;
+      for (var q = 0; q < bl.h; q++) { var ff = q / bl.h; px(bl.x + bw * ff * ff, H - 1 - q, GRASS.stem); }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function size() {
+    W = Math.min(MAXW, Math.ceil(c.clientWidth / S));
+    c.width = W; c.height = H;
+    img = ctx.createImageData(W, H); d = img.data;
+  }
+  // The wind runs on the wall clock, so the field carries on from the same moment on every page.
+  function now() { return Date.now() / 1000 - 1764000000; }
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, last = -1e9;
+  function frame(ts) {
+    if (Math.min(MAXW, Math.ceil(c.clientWidth / S)) !== W) size();
+    if (W > 0 && ts - last > 80) { last = ts; draw(now()); }                                               // about 12 frames a second
+    requestAnimationFrame(frame);
+  }
+  size();
+  if (W > 0) draw(still ? 0 : now());                                                                      // in place before the first paint
+  window.addEventListener("resize", function () { size(); if (W > 0) draw(still ? 0 : now()); });
+  if (!still) requestAnimationFrame(frame);
+})();
+</script>
+<script data-goatcounter="https://ktamuly.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
